@@ -27,13 +27,21 @@ if (argUrl){
   try { const u = new URL(argUrl); if (!/^https?:$/.test(u.protocol)) throw 0; SITE = u.origin + u.pathname.replace(/\/?$/, '/'); }
   catch(e) { throw new Error(`Adresse invalide pour --url : « ${argUrl} » (exemple : https://ton-site.netlify.app)`); }
 }
-if (!existsSync(join(ROOT, 'assets/og-image.png'))) throw new Error('assets/og-image.png manquant : lance d\'abord  python tools/og-image.py');
-const OG_IMAGE = (SITE || '') + 'og-image.png';
-html = html
-  .replace('<meta property="og:url" content="/">', `<meta property="og:url" content="${SITE || '/'}">`)
-  .replace('<link rel="canonical" href="/">', SITE ? `<link rel="canonical" href="${SITE}">` : '')
-  .replace('<meta property="og:image" content="assets/og-image.png">', `<meta property="og:image" content="${OG_IMAGE}">` + (SITE && SITE.startsWith('https:') ? `\n<meta property="og:image:secure_url" content="${OG_IMAGE}">` : ''))
-  .replace('<meta name="twitter:image" content="assets/og-image.png">', `<meta name="twitter:image" content="${OG_IMAGE}">`);
+// Image de partage : assets/og-image.jpg, à la même adresse dans les sources et dans la version de production.
+// (JPEG : plus léger et mieux accepté par WhatsApp que le PNG.)
+const OG_FILE = 'assets/og-image.jpg';
+if (!existsSync(join(ROOT, OG_FILE))) throw new Error(`${OG_FILE} manquant : lance d'abord  python tools/og-image.py`);
+if (SITE){
+  // les balises de la page source sont déjà absolues ; on les réécrit pour l'adresse donnée avec --url
+  const OG_IMAGE = SITE + OG_FILE;
+  html = html
+    .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${SITE}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITE}">`)
+    .replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${OG_IMAGE}">`)
+    .replace(/<meta property="og:image:secure_url" content="[^"]*">/, `<meta property="og:image:secure_url" content="${OG_IMAGE}">`)
+    .replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${OG_IMAGE}">`);
+}
+const OG_IMAGE = (html.match(/<meta property="og:image" content="([^"]*)">/) || [])[1] || '';
 
 // ---- fichiers utilisés par la page, dans l'ordre ----
 const cssFiles = [...html.matchAll(/<link rel="stylesheet" href="(css\/[^"?]+)(?:\?[^"]*)?">/g)].map(m => m[1]);
@@ -80,7 +88,7 @@ if (/<script(?![^>]*\bsrc=)[^>]*>/.test(html)) throw new Error('Script en ligne 
 if (existsSync(DIST)) rmSync(DIST, { recursive: true, force: true });
 mkdirSync(join(DIST, 'assets'), { recursive: true });
 for (const [name, body] of Object.entries(out)) writeFileSync(join(DIST, name), body);
-copyFileSync(join(ROOT, 'assets/og-image.png'), join(DIST, 'og-image.png'));
+copyFileSync(join(ROOT, OG_FILE), join(DIST, OG_FILE)); // image de partage
 // images utilisées par la page (logo partenaire, etc.) : copiées telles quelles
 for (const m of html.matchAll(/src="(assets\/[^"]+\.(?:png|svg|jpe?g|webp|gif))"/g)) {
   mkdirSync(dirname(join(DIST, m[1])), { recursive: true });
@@ -111,7 +119,7 @@ writeFileSync(join(DIST, '_headers'), `/*
   Cache-Control: no-cache
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
-/og-image.png
+/assets/og-image.jpg
   Cache-Control: public, max-age=86400
 `);
 
