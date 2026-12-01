@@ -1,0 +1,8 @@
+# archives et sorties locales
+*.zip
+dist/
+__pycache__/
+# fichiers système
+Thumbs.db
+desktop.ini
+.DS_Store

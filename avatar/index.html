@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aperçu du personnage</title>
+  <style>
+    :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 22rem; min-height: 100vh; }
+    main { display: grid; place-items: center; padding: 2rem; }
+    #personnage { width: min(72vh, 90vw); aspect-ratio: 1; }
+    aside { display: grid; gap: 1.25rem; align-content: start; padding: 1.5rem; border-left: 1px solid color-mix(in oklab, currentColor 20%, transparent); }
+    h2 { margin: 0 0 0.5rem; font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
+    .boutons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    button {
+      font: inherit; font-size: 0.875rem; padding: 0.3rem 0.6rem; color: inherit; cursor: pointer;
+      background: none; border: 1px solid color-mix(in oklab, currentColor 35%, transparent); border-radius: 0.4rem;
+    }
+    button[aria-pressed="true"] { background: color-mix(in oklab, currentColor 14%, transparent); }
+    button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    @media (max-width: 52rem) {
+      body { grid-template-columns: 1fr; }
+      aside { border-left: 0; border-top: 1px solid color-mix(in oklab, currentColor 20%, transparent); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="personnage" role="img" aria-label="Personnage animé"></div>
+  </main>
+
+  <aside>
+    <section>
+      <h2>États</h2>
+      <div class="boutons" id="etats"></div>
+    </section>
+    <section>
+      <h2>Gestes</h2>
+      <div class="boutons" id="gestes"></div>
+    </section>
+    <section>
+      <h2>Regard et visage</h2>
+      <div class="boutons">
+        <button type="button" id="suivre" aria-pressed="false">Suivre le curseur</button>
+        <button type="button" id="inspecter" aria-pressed="false">Visage : inspection</button>
+      </div>
+    </section>
+    <section>
+      <h2>Lecture</h2>
+      <div class="boutons">
+        <button type="button" id="pause" aria-pressed="false">Pause</button>
+      </div>
+    </section>
+  </aside>
+
+  <script src="vendor/avatar-web.min.js"></script>
+  <script src="strobi-personnage.js"></script>
+  <script>
+    const ETATS = [
+      'idle', 'waking', 'sleeping', 'bored', 'happy', 'excited', 'celebrate', 'approving',
+      'curious', 'inspecting', 'listening', 'shy', 'surprised', 'confused', 'angry',
+    ];
+    const GESTES = ['nod', 'spin', 'bounce'];
+
+    const conteneur = document.getElementById('personnage');
+    const avatar = BibleStrongAvatar.createAvatar(conteneur, {
+      character: window.STROBI_PERSONNAGE,
+      state: 'idle',
+      size: 420,
+      ariaLabel: 'Personnage animé',
+    });
+
+    const bouton = (texte, action) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = texte;
+      b.addEventListener('click', action);
+      return b;
+    };
+
+    const etats = document.getElementById('etats');
+    ETATS.forEach(etat => etats.append(bouton(etat, () => {
+      avatar.setState(etat);
+      etats.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === etat)));
+    })));
+
+    const gestes = document.getElementById('gestes');
+    GESTES.forEach(geste => gestes.append(bouton(geste, () => avatar.poke(geste))));
+
+    const suivre = document.getElementById('suivre');
+    suivre.addEventListener('click', () => {
+      const actif = suivre.getAttribute('aria-pressed') !== 'true';
+      suivre.setAttribute('aria-pressed', String(actif));
+      avatar.setFollowPointer(actif);
+    });
+
+    const inspecter = document.getElementById('inspecter');
+    inspecter.addEventListener('click', () => {
+      const actif = inspecter.getAttribute('aria-pressed') !== 'true';
+      inspecter.setAttribute('aria-pressed', String(actif));
+      avatar.setFace(actif ? 'inspecting' : null);
+    });
+
+    const pause = document.getElementById('pause');
+    pause.addEventListener('click', () => {
+      const enPause = pause.getAttribute('aria-pressed') !== 'true';
+      pause.setAttribute('aria-pressed', String(enPause));
+      pause.textContent = enPause ? 'Reprendre' : 'Pause';
+      if (enPause) avatar.pause(); else avatar.resume();
+    });
+  </script>
+</body>
+</html>
