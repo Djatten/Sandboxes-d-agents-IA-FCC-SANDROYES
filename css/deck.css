@@ -219,9 +219,6 @@
 .points li::before{content:"";width:20px;height:20px;border-radius:6px;background:var(--select);border:2px solid var(--base);margin-top:3px;box-sizing:border-box}
 .note{border:1.5px solid var(--line);background:var(--panel);padding:12px 14px;border-radius:12px;font-weight:500}
 .note strong{color:var(--launch-d)}
-.teacher{display:none;border:2px dashed var(--line-strong);border-radius:12px;padding:10px 14px;font-size:.94rem;color:var(--muted)}
-.teacher b{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;display:block;color:var(--fg);margin-bottom:2px}
-body.notes .teacher{display:block}
 .viz{background:var(--panel);border-radius:18px;padding:16px;min-width:0;overflow-x:auto}
 .viz svg.dg{width:100%;height:auto;display:block;min-width:500px}
 .ctrl{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;align-items:center}
@@ -295,6 +292,11 @@ body.notes .teacher{display:block}
 :root[data-theme="dark"] .srcs a{color:var(--base-100)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .srcs a{color:var(--base-100)}}
 .srcs .mono{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+/* longues listes : deux colonnes, cartes plus compactes, adresse sur une ligne */
+.srcs.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.srcs.many li{padding:8px 12px;font-size:.9rem}
+.srcs.many .mono{font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:720px){.srcs.many{grid-template-columns:1fr}}
 
 /* tableau */
 .tbl-wrap{overflow-x:auto;border-radius:14px;border:2px solid var(--line)}
@@ -346,7 +348,7 @@ footer.site{border-top:2px solid var(--line)}
   .cmp-vs{justify-self:center}
 }
 @media (max-width:620px){
-  .d-tools #dNotes,.d-tools [data-theme-toggle]{display:none}
+  .d-tools [data-theme-toggle]{display:none}
   .viz svg.dg{min-width:460px}
   .chap-num{font-size:5rem}
   .chapters{grid-template-columns:minmax(0,1fr)}

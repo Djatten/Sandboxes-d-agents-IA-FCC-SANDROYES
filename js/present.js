@@ -223,7 +223,7 @@ function sidebar(){
     </div>
     <div class="card">
       <h3>Raccourcis</h3>
-      <dl class="keys"><div><dt>→ Espace</dt><dd>suivante</dd></div><div><dt>←</dt><dd>précédente</dd></div><div><dt>P</dt><dd>lecture auto</dd></div><div><dt>O</dt><dd>plan</dd></div><div><dt>N</dt><dd>notes pour l'oral</dd></div><div><dt>F</dt><dd>plein écran</dd></div><div><dt>S</dt><dd>cacher Dja</dd></div></dl>
+      <dl class="keys"><div><dt>→ Espace</dt><dd>suivante</dd></div><div><dt>←</dt><dd>précédente</dd></div><div><dt>P</dt><dd>lecture auto</dd></div><div><dt>O</dt><dd>plan</dd></div><div><dt>F</dt><dd>plein écran</dd></div><div><dt>S</dt><dd>cacher Dja</dd></div></dl>
     </div>
     <div class="card word"><span class="mono">// mot clé du jour</span><h3>${esc(w[0])}</h3><p>${md(w[1])}</p></div>
   </aside>`;
@@ -301,7 +301,6 @@ function buildOverview(){
   $$('#dOverview [data-go]').forEach(b => b.addEventListener('click', () => { toggleOverview(false); go(+b.dataset.go); }));
 }
 function toggleOverview(on){ const o = $('#dOverview'); o.hidden = on === undefined ? !o.hidden : !on; $('#dPlan').setAttribute('aria-pressed', String(!o.hidden)); if (!o.hidden) $('#dOverview [aria-current]')?.scrollIntoView({block:'center'}); }
-function toggleNotes(){ document.body.classList.toggle('notes'); $('#dNotes').setAttribute('aria-pressed', String(document.body.classList.contains('notes'))); }
 function toggleFull(){ const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); else if (el.requestFullscreen) el.requestFullscreen().catch(()=>{}); }
 
 /* ======================= Rendus de diapositives ======================= */
@@ -337,8 +336,7 @@ function textBlock(s){
   return `<div class="txt"><h2 class="r" ${st(0)}>${md(s.title)}</h2>
     ${s.body?`<div class="body">${s.body.map(p=>`<p class="r" ${st(k++)}>${md(p)}</p>`).join('')}</div>`:''}
     ${s.points?`<ul class="points">${s.points.map(p=>`<li class="r" ${st(k++ * .7 + 1)}><span>${md(p)}</span></li>`).join('')}</ul>`:''}
-    ${s.note?`<div class="note r" ${st(k++)}>${md(s.note)}</div>`:''}
-    ${s.prof?`<div class="teacher"><b>Note pour l'oral</b>${md(s.prof)}</div>`:''}</div>`;
+    ${s.note?`<div class="note r" ${st(k++)}>${md(s.note)}</div>`:''}</div>`;
 }
 function vizBlock(name){ return DIAG[name] ? `<div class="viz r" ${st(1)} data-viz="${name}"><div class="viz-in"></div><div class="ctrl"><button class="btn ghost sm replay" type="button" data-replay>${icon('i-replay')}Rejouer</button></div></div>` : ''; }
 R.learn = (s, el) => { el.innerHTML = `<div class="c-learn ${s.diagram?'':'solo'}">${textBlock(s)}${s.diagram?vizBlock(s.diagram):''}</div>`; };
@@ -387,7 +385,8 @@ R.glossary = (s, el) => {
   el.innerHTML = `<div class="bl"><h2 class="r" ${st(0)}>${md(s.title)}</h2><dl class="gloss">${s.items.map((it,k)=>`<div class="pop" ${st(.8+k*.3)}><dt>${esc(it[0])}</dt><dd>${md(it[1])}</dd></div>`).join('')}</dl></div>`;
 };
 R.sources = (s, el) => {
-  el.innerHTML = `<div class="bl"><h2 class="r" ${st(0)}>Sources</h2><ul class="srcs">${D.sources.map((x,k)=>`<li class="r" ${st(.8+k*.4)}><a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a><span class="mono">${esc(x[1].replace('https://',''))}</span></li>`).join('')}</ul>
+  const list = s.items || D.sources, gap = list.length > 6 ? .15 : .4;
+  el.innerHTML = `<div class="bl"><h2 class="r" ${st(0)}>${md(s.title || 'Sources')}</h2><ul class="srcs${list.length > 6 ? ' many' : ''}">${list.map((x,k)=>`<li class="r" ${st(.8+k*gap)}><a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a><span class="mono">${esc(x[1].replace('https://',''))}</span></li>`).join('')}</ul>
     <p class="cmp-foot r" ${st(4)}>Les commandes <code>sbx</code> et certaines fonctions réseau évoluent vite : vérifie la documentation officielle avant un usage réel.</p></div>`;
 };
 R.end = (s, el) => {
@@ -471,7 +470,6 @@ $('#dPrev').addEventListener('click', prev);
 $('#dNext').addEventListener('click', next);
 $('#dAuto').addEventListener('click', () => auto ? stopAuto() : startAuto());
 $('#dPlan').addEventListener('click', () => toggleOverview());
-$('#dNotes').addEventListener('click', toggleNotes);
 $('#dFull').addEventListener('click', toggleFull);
 $('#dOverview').addEventListener('click', e => { if (e.target.id === 'dOverview') toggleOverview(false); });
 buildOverview();
@@ -496,7 +494,6 @@ document.addEventListener('keydown', e => {
   else if (k === 'End'){ e.preventDefault(); go(SL.length-1); }
   else if (k === 'p' || k === 'P'){ auto ? stopAuto() : startAuto(); }
   else if (k === 'o' || k === 'O'){ toggleOverview(); }
-  else if (k === 'n' || k === 'N'){ toggleNotes(); }
   else if (k === 'f' || k === 'F'){ toggleFull(); }
 });
 
