@@ -57,7 +57,7 @@ function renderHome(){
         <button class="btn dark" type="button" data-go="${S.last>0?S.last:0}">${S.last>0?`Reprendre à la diapo ${S.last+1}`:'Lancer la présentation'}</button>
         ${S.last>0?'<button class="btn light" type="button" data-go="0">Depuis le début</button>':'<button class="btn light" type="button" data-scroll="chapitres">Voir les chapitres</button>'}
       </div>
-      <div class="meta"><div><b>2</b>parties</div><div><b>${chapterNo}</b>chapitres</div><div><b>${total}</b>diapositives</div><div><b>${Object.keys(DIAG).length}</b>animations</div></div>
+      <div class="meta"><div><b>2</b>parties</div><div><b>${chapterNo}</b>chapitres</div><div><b>${total}</b>diapositives</div><div><b>${SL.filter(s => s.diagram).length}</b>animations</div></div>
     </div>
     <div class="stage" aria-hidden="true">
       <div class="strobi-dock" data-strobi-dock></div>

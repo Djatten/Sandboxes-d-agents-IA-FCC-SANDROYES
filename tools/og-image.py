@@ -23,7 +23,7 @@ for y in range(0, H, 56):
 
 # étiquette encadrée
 f_tag = font('consola.ttf', 19)
-tag = 'PRÉSENTATION ANIMÉE · 93 DIAPOS'
+tag = 'PRÉSENTATION ANIMÉE · 63 DIAPOS'
 tw = d.textlength(tag, font=f_tag)
 d.rounded_rectangle([72 * K, 70 * K, 72 * K + tw + 28 * K, 108 * K], radius=6 * K, outline=ETHER, width=2 * K)
 d.text((86 * K, 78 * K), tag, font=f_tag, fill=ETHER)
@@ -44,7 +44,7 @@ for i, l in enumerate(['Conteneurs, microVM, proxy et secrets : comprendre', 'co
 # pastilles en relief
 f_c = font('segoeuib.ttf', 21)
 x = 72
-for label, bg, fg, sh in [('10 chapitres', ZERO, ETHER, ETHER), ('30 schémas animés', ZERO, ETHER, ETHER), ('Dja, ton guide', ETHER, ZERO, '#000000')]:
+for label, bg, fg, sh in [('8 chapitres', ZERO, ETHER, ETHER), ('20 schémas animés', ZERO, ETHER, ETHER), ('Dja, ton guide', ETHER, ZERO, '#000000')]:
     w = d.textlength(label, font=f_c) / K + 36
     d.rounded_rectangle(s(x, 476, x + w, 524), radius=12 * K, fill=sh)
     d.rounded_rectangle(s(x, 470, x + w, 518), radius=12 * K, fill=bg)

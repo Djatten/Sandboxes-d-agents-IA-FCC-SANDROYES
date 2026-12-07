@@ -1,6 +1,6 @@
 # Sandboxes-d-agents-IA-FCC-SANDROYES
 
-Présentation animée en 93 diapositives : de Docker classique aux **Docker Sandboxes**, pour comprendre comment isoler un agent IA dans une microVM. Avec Dja, le petit guide.
+Présentation animée en 63 diapositives : de Docker classique aux **Docker Sandboxes**, pour comprendre comment isoler un agent IA dans une microVM. Avec Dja, le petit guide.
 
 **Site en ligne :** https://djatten.github.io/Sandboxes-d-agents-IA-FCC-SANDROYES/
 
